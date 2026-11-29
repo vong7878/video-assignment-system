@@ -423,7 +423,6 @@
       .catch(() => true);
     }
 
-    // ==================== ຟັງຊັນກວດເບິ່ງຄະແນນຂອງ User ====================
     function fetchUserScores() {
       const roomInput = document.getElementById("checkRoomInput");
       enforceDigitsOnly(roomInput);
@@ -579,8 +578,8 @@
         cameraStream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: "environment" },
-            width: { ideal: 640 },
-            height: { ideal: 480 }
+            width: { ideal: 480 },
+            height: { ideal: 360 }
           },
           audio: true
         });
@@ -616,7 +615,7 @@
         }
       }
 
-      const options = { videoBitsPerSecond: 350000, audioBitsPerSecond: 64000 };
+      const options = { videoBitsPerSecond: 250000, audioBitsPerSecond: 48000 };
       if (selectedMime) options.mimeType = selectedMime;
       mediaRecorder = new MediaRecorder(cameraStream, options);
 
