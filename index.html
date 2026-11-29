@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ລະບົບສົ່ງວິດີໂອຖ່າຍສົດ ແລະ ກວດງານ</title>
+  <title>ລະບົບສົ່ງວິດີໂອຖ່າຍສົດ ແລະ ກວດຄະແນນ</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans Lao', sans-serif; }
@@ -12,13 +12,13 @@
     /* Navbar */
     .navbar {
       background: #0f172a; color: white; padding: 15px 20px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
-    .navbar h2 { margin: 0; font-size: 1.1rem; }
+    .navbar h2 { margin: 0; font-size: 1.08rem; }
     .nav-btns button {
-      background: #334155; color: white; border: none; padding: 8px 14px;
-      border-radius: 6px; cursor: pointer; margin-left: 6px; font-weight: 600;
+      background: #334155; color: white; border: none; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; margin-left: 4px; font-weight: 600; font-size: 0.9rem;
     }
     .nav-btns button.active { background: #2563eb; }
 
@@ -87,12 +87,19 @@
     }
     .blocked-card h3 { color: #991b1b; border: none; }
 
-    /* Weekly Summary Cards */
+    /* Period Tabs & Summary Cards */
+    .period-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .period-tab-btn {
+      background: #e2e8f0; color: #1e293b; border: none; padding: 8px 14px;
+      border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .period-tab-btn.active { background: #0284c7; color: white; }
+
     .week-filter-bar {
-      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0;
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0;
     }
     .week-summary-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px; margin-bottom: 16px;
     }
     .week-box {
@@ -103,7 +110,7 @@
     .week-title { font-weight: 700; color: #0f172a; margin-bottom: 6px; }
     .week-meta { font-size: 0.9rem; color: #334155; }
 
-    /* Admin Table */
+    /* Tables */
     .table-responsive { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
     th, td { border: 1px solid #e2e8f0; padding: 9px; text-align: left; }
@@ -125,6 +132,11 @@
       border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin-top: 4px;
     }
     .btn-grant:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
+    .btn-delete {
+      background: #dc2626; color: white; border: none; padding: 6px 10px;
+      border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin-top: 4px;
+    }
+    .btn-delete:hover { background: #b91c1c; }
 
     .hidden { display: none; }
     .alert { padding: 12px; border-radius: 8px; margin-top: 15px; font-weight: 600; text-align: center; }
@@ -138,14 +150,15 @@
   <div class="navbar">
     <h2>📹 ລະບົບສົ່ງວິດີໂອຖ່າຍສົດ</h2>
     <div class="nav-btns">
-      <button id="btnNavUser" class="active" onclick="switchTab('user')">ໜ້າສົ່ງງານ (User)</button>
-      <button id="btnNavAdmin" onclick="switchTab('admin')">ໜ້າແອັດມິນ (Admin)</button>
+      <button id="btnNavUser" class="active" onclick="switchTab('user')">ສົ່ງງານ (User)</button>
+      <button id="btnNavScores" onclick="switchTab('scores')">ກວດຄະແນນ</button>
+      <button id="btnNavAdmin" onclick="switchTab('admin')">ແອັດມິນ</button>
     </div>
   </div>
 
   <div class="container">
 
-    <!-- ==================== ໜ້າ USER ==================== -->
+    <!-- ==================== ໜ້າ USER ສົ່ງງານ ==================== -->
     <div id="userSection">
       <div id="blockedView" class="blocked-card hidden">
         <h3>⛔ ບໍ່ອະນຸຍາດໃຫ້ສົ່ງງານໃນອຸປະກອນ ຫຼື ບາວເຊີນີ້</h3>
@@ -208,6 +221,56 @@
       </div>
     </div>
 
+    <!-- ==================== ໜ້າ USER ກວດເບິ່ງຄະແນນ ==================== -->
+    <div id="userScoreSection" class="card hidden">
+      <h3>📊 ກວດເບິ່ງຄະແນນ (ທຸກອາທິດ / ທຸກເດືອນ / ທຸກປີ)</h3>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+        <div class="form-group" style="flex: 1; min-width: 180px; margin-bottom: 0;">
+          <label>ປ້ອນເລກຫ້ອງຂອງເຈົ້າ (ຕົວເລກ):</label>
+          <input type="text" id="checkRoomInput" inputmode="numeric" pattern="[0-9]+" placeholder="ຕົວຢ່າງ: 105" oninput="enforceDigitsOnly(this)">
+        </div>
+        <button onclick="fetchUserScores()" id="btnCheckScores" class="btn-primary" style="width: auto; padding: 11px 20px;">🔍 ກວດເບິ່ງຄະແນນ</button>
+      </div>
+
+      <div id="userScoreStatus"></div>
+
+      <div id="userScoreResultArea" class="hidden" style="margin-top: 18px;">
+        <div class="period-tabs">
+          <button type="button" id="btnPeriodWeek" class="period-tab-btn active" onclick="setScorePeriod('week')">ສະຫຼຸບທຸກອາທິດ</button>
+          <button type="button" id="btnPeriodMonth" class="period-tab-btn" onclick="setScorePeriod('month')">ສະຫຼຸບທຸກເດືອນ</button>
+          <button type="button" id="btnPeriodYear" class="period-tab-btn" onclick="setScorePeriod('year')">ສະຫຼຸບທຸກປີ</button>
+        </div>
+
+        <div class="week-filter-bar">
+          <label style="margin:0;">ເລືອກຊ່ວງເວລາ:</label>
+          <select id="userPeriodSelect" style="width: auto; min-width: 200px;" onchange="renderUserScoreView()">
+            <option value="ALL">ທັງໝົດ</option>
+          </select>
+        </div>
+
+        <div id="userPeriodSummaryGrid" class="week-summary-grid"></div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ອາທິດ</th>
+                <th>ເດືອນ</th>
+                <th>ປີ</th>
+                <th>ວັນທີ/ເວລາ</th>
+                <th>ຫົວຂໍ້ງານ</th>
+                <th>ສະຖານະ</th>
+                <th>ຄະແນນ</th>
+                <th>ໝາຍເຫດ</th>
+              </tr>
+            </thead>
+            <tbody id="userScoreTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== ໜ້າ ADMIN LOGIN ==================== -->
     <div id="adminLoginSection" class="card hidden">
       <h3>🔐 ເຂົ້າສູ່ລະບົບແອັດມິນ</h3>
@@ -252,7 +315,7 @@
               <th>ສະຖານະ</th>
               <th>ຄະແນນ</th>
               <th>ໝາຍເຫດ</th>
-              <th>ຈັດການ & ສິດ</th>
+              <th>ຈັດການ / ສິດ / ລົບ</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -267,6 +330,8 @@
     const MAX_RECORD_SECONDS = 120;
     let currentAdminPass = "";
     let allAdminRows = [];
+    let userScoreRecords = [];
+    let currentScorePeriod = "week";
 
     let cameraStream = null;
     let mediaRecorder = null;
@@ -356,6 +421,151 @@
         }
       })
       .catch(() => true);
+    }
+
+    // ==================== ຟັງຊັນກວດເບິ່ງຄະແນນຂອງ User ====================
+    function fetchUserScores() {
+      const roomInput = document.getElementById("checkRoomInput");
+      enforceDigitsOnly(roomInput);
+      const roomNumber = roomInput.value.trim();
+      const statusDiv = document.getElementById("userScoreStatus");
+      const resultArea = document.getElementById("userScoreResultArea");
+      const btn = document.getElementById("btnCheckScores");
+
+      if (!isValidRoomNumber(roomNumber)) {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ກະລຸນາປ້ອນເລກຫ້ອງເປັນຕົວເລກເທົ່ານັ້ນ (0-9)!</div>`;
+        resultArea.classList.add("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "ກຳລັງຄົ້ນຫາ...";
+      statusDiv.innerHTML = "";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getUserScores", roomNumber: roomNumber })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === "success") {
+          userScoreRecords = res.data || [];
+          if (userScoreRecords.length === 0) {
+            statusDiv.innerHTML = `<div class="alert alert-error">ℹ️ ຍັງບໍ່ມີປະຫວັດການສົ່ງງານ ແລະ ຄະແນນຂອງຫ້ອງ ${roomNumber}.</div>`;
+            resultArea.classList.add("hidden");
+          } else {
+            resultArea.classList.remove("hidden");
+            populateUserPeriodOptions();
+            renderUserScoreView();
+          }
+        } else {
+          statusDiv.innerHTML = `<div class="alert alert-error">❌ ${res.message}</div>`;
+          resultArea.classList.add("hidden");
+        }
+      })
+      .catch(() => {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ບໍ່ສາມາດດຶງຂໍ້ມູນຄະແນນໄດ້</div>`;
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerText = "🔍 ກວດເບິ່ງຄະແນນ";
+      });
+    }
+
+    function setScorePeriod(period) {
+      currentScorePeriod = period;
+      document.getElementById("btnPeriodWeek").classList.toggle("active", period === "week");
+      document.getElementById("btnPeriodMonth").classList.toggle("active", period === "month");
+      document.getElementById("btnPeriodYear").classList.toggle("active", period === "year");
+      populateUserPeriodOptions();
+      renderUserScoreView();
+    }
+
+    function getRecordPeriodKey(item, period) {
+      if (period === "month") return item.monthKey || "ບໍ່ລະບຸເດືອນ";
+      if (period === "year") return item.yearKey || "ບໍ່ລະບຸປີ";
+      return item.weekKey || "ບໍ່ລະບຸອາທິດ";
+    }
+
+    function populateUserPeriodOptions() {
+      const select = document.getElementById("userPeriodSelect");
+      const keys = Array.from(new Set(userScoreRecords.map(r => getRecordPeriodKey(r, currentScorePeriod))));
+      const labelPrefix = currentScorePeriod === "month" ? "ເດືອນ" : currentScorePeriod === "year" ? "ປີ" : "ອາທິດ";
+
+      select.innerHTML = `<option value="ALL">ທັງໝົດ (${userScoreRecords.length})</option>`;
+      keys.forEach(k => {
+        const count = userScoreRecords.filter(r => getRecordPeriodKey(r, currentScorePeriod) === k).length;
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.innerText = `${labelPrefix} ${k} (${count} ລາຍການ)`;
+        select.appendChild(opt);
+      });
+      select.value = "ALL";
+    }
+
+    function renderUserScoreView() {
+      const selectedKey = document.getElementById("userPeriodSelect").value;
+      const summaryGrid = document.getElementById("userPeriodSummaryGrid");
+      const tbody = document.getElementById("userScoreTableBody");
+      const labelPrefix = currentScorePeriod === "month" ? "ເດືອນ" : currentScorePeriod === "year" ? "ປີ" : "ອາທິດ";
+
+      const groups = {};
+      userScoreRecords.forEach(item => {
+        const k = getRecordPeriodKey(item, currentScorePeriod);
+        if (!groups[k]) {
+          groups[k] = { key: k, count: 0, scoreSum: 0, scoreCount: 0 };
+        }
+        groups[k].count++;
+        const num = parseFloat(item.score);
+        if (!isNaN(num)) {
+          groups[k].scoreSum += num;
+          groups[k].scoreCount++;
+        }
+      });
+
+      summaryGrid.innerHTML = "";
+      Object.values(groups).forEach(g => {
+        const avg = g.scoreCount > 0 ? (g.scoreSum / g.scoreCount).toFixed(1) : "-";
+        const totalScore = g.scoreCount > 0 ? g.scoreSum : "-";
+        const isActive = selectedKey === g.key;
+        const box = document.createElement("div");
+        box.className = `week-box ${isActive ? "active-week" : ""}`;
+        box.style.cursor = "pointer";
+        box.onclick = () => {
+          document.getElementById("userPeriodSelect").value = g.key;
+          renderUserScoreView();
+        };
+        box.innerHTML = `
+          <div class="week-title">📌 ${labelPrefix} ${g.key}</div>
+          <div class="week-meta">
+            ສົ່ງແລ້ວ: <strong>${g.count}</strong> ຄັ້ງ<br>
+            ຄະແນນລວມ: <strong>${totalScore}</strong> | ສະເລ່ຍ: <strong>${avg}</strong>
+          </div>
+        `;
+        summaryGrid.appendChild(box);
+      });
+
+      const filtered = selectedKey === "ALL"
+        ? userScoreRecords
+        : userScoreRecords.filter(r => getRecordPeriodKey(r, currentScorePeriod) === selectedKey);
+
+      tbody.innerHTML = "";
+      filtered.forEach(item => {
+        const badgeClass = item.status === "ກວດແລ້ວ" ? "badge-done" : "badge-wait";
+        const scoreText = (item.score !== "" && item.score !== null && item.score !== undefined) ? `<strong>${item.score}</strong>` : "-";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="badge badge-week">${item.weekKey}</span></td>
+          <td>${item.monthKey}</td>
+          <td>${item.yearKey}</td>
+          <td>${item.timestamp}</td>
+          <td>${item.taskTitle}</td>
+          <td><span class="badge ${badgeClass}">${item.status}</span></td>
+          <td>${scoreText}</td>
+          <td>${item.remark || "-"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     async function initCamera() {
@@ -492,8 +702,11 @@
 
     function switchTab(tab) {
       document.getElementById('btnNavUser').classList.remove('active');
+      document.getElementById('btnNavScores').classList.remove('active');
       document.getElementById('btnNavAdmin').classList.remove('active');
+
       document.getElementById('userSection').classList.add('hidden');
+      document.getElementById('userScoreSection').classList.add('hidden');
       document.getElementById('adminLoginSection').classList.add('hidden');
       document.getElementById('adminDashboardSection').classList.add('hidden');
 
@@ -501,6 +714,9 @@
         document.getElementById('btnNavUser').classList.add('active');
         document.getElementById('userSection').classList.remove('hidden');
         applyUserAccessRules();
+      } else if (tab === 'scores') {
+        document.getElementById('btnNavScores').classList.add('active');
+        document.getElementById('userScoreSection').classList.remove('hidden');
       } else {
         document.getElementById('btnNavAdmin').classList.add('active');
         if (currentAdminPass === "99922246") {
@@ -753,7 +969,8 @@
             <button class="btn-save" onclick="saveGrade(${item.rowIndex}, this)">ບັນທຶກ</button><br>
             <button class="btn-grant" ${hasGranted ? "disabled" : ""} onclick="grantExtra(${item.rowIndex}, this)">
               ${hasGranted ? "✓ ໃຫ້ສິດແລ້ວ" : "+ ອະນຸມັດສົ່ງເພີ່ມ"}
-            </button>
+            </button><br>
+            <button class="btn-delete" onclick="deleteSubmission(${item.rowIndex}, '${String(item.senderName).replace(/'/g, "")}', this)">🗑 ລົບລາຍການ</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -818,6 +1035,39 @@
         alert("❌ ອະນຸມັດສິດບໍ່ສຳເລັດ");
         btn.disabled = false;
         btn.innerText = "+ ອະນຸມັດສົ່ງເພີ່ມ";
+      });
+    }
+
+    function deleteSubmission(rowIndex, roomLabel, btn) {
+      const ok = confirm(`ຢືນຢັນລົບລາຍງານຂອງຫ້ອງ ${roomLabel} ແຖວທີ ${rowIndex} ບໍ່? (ຈະລົບທັງໃນ Sheet ແລະ ຍ້າຍໄຟລ໌ວິດີໂອໄປ Trash)`);
+      if (!ok) return;
+
+      btn.disabled = true;
+      btn.innerText = "ກຳລັງລົບ...";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteRow",
+          password: currentAdminPass,
+          rowIndex: rowIndex
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === "success") {
+          alert("✅ " + res.message);
+          loadAdminData();
+        } else {
+          alert("❌ " + res.message);
+          btn.disabled = false;
+          btn.innerText = "🗑 ລົບລາຍການ";
+        }
+      })
+      .catch(() => {
+        alert("❌ ລົບລາຍການບໍ່ສຳເລັດ");
+        btn.disabled = false;
+        btn.innerText = "🗑 ລົບລາຍການ";
       });
     }
 
