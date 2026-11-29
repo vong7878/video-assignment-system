@@ -23,7 +23,7 @@
     .nav-btns button.active { background: #2563eb; }
 
     /* Container */
-    .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 15px; }
     .card {
       background: white; padding: 22px; border-radius: 12px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;
@@ -33,9 +33,9 @@
     /* Form Elements */
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; }
-    input[type="text"], input[type="password"], input[type="number"], textarea, input[type="file"] {
+    input[type="text"], input[type="password"], input[type="number"], textarea, input[type="file"], select {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 1rem;
+      border-radius: 8px; font-size: 1rem; background: white;
     }
     .btn-primary {
       background: #2563eb; color: white; border: none; padding: 12px 20px;
@@ -75,6 +75,11 @@
     .rule-box ul { margin: 6px 0 0 0; padding-left: 18px; }
     .rule-box li { margin-bottom: 4px; }
 
+    .quota-warn {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-weight: 600;
+    }
+
     /* Blocked Screen */
     .blocked-card {
       background: #fef2f2; border: 2px solid #ef4444; color: #7f1d1d;
@@ -82,22 +87,44 @@
     }
     .blocked-card h3 { color: #991b1b; border: none; }
 
+    /* Weekly Summary Cards */
+    .week-filter-bar {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0;
+    }
+    .week-summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .week-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .week-box.active-week { border-color: #2563eb; background: #eff6ff; }
+    .week-title { font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .week-meta { font-size: 0.9rem; color: #334155; }
+
     /* Admin Table */
     .table-responsive { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.95rem; }
-    th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px; text-align: left; }
     th { background: #f8fafc; font-weight: 700; }
     .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
     .badge-wait { background: #fef08a; color: #854d0e; }
     .badge-done { background: #bbf7d0; color: #166534; }
+    .badge-week { background: #e0e7ff; color: #1e40af; }
     .video-link {
       display: inline-block; background: #0284c7; color: white;
-      padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.85rem;
+      padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.82rem;
     }
     .btn-save {
-      background: #16a34a; color: white; border: none; padding: 6px 12px;
-      border-radius: 5px; cursor: pointer; font-weight: 600;
+      background: #16a34a; color: white; border: none; padding: 6px 10px;
+      border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
     }
+    .btn-grant {
+      background: #7c3aed; color: white; border: none; padding: 6px 10px;
+      border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin-top: 4px;
+    }
+    .btn-grant:disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
 
     .hidden { display: none; }
     .alert { padding: 12px; border-radius: 8px; margin-top: 15px; font-weight: 600; text-align: center; }
@@ -120,7 +147,6 @@
 
     <!-- ==================== ໜ້າ USER ==================== -->
     <div id="userSection">
-      <!-- ຈໍສະແດງກໍລະນີຖືກບລັອກອຸປະກອນ ຫຼື ບາວເຊີ -->
       <div id="blockedView" class="blocked-card hidden">
         <h3>⛔ ບໍ່ອະນຸຍາດໃຫ້ສົ່ງງານໃນອຸປະກອນ ຫຼື ບາວເຊີນີ້</h3>
         <p id="blockedReason" style="font-weight: 600;"></p>
@@ -129,7 +155,6 @@
         </p>
       </div>
 
-      <!-- ຟອມສົ່ງວິດີໂອຖ່າຍສົດ -->
       <div id="userFormCard" class="card">
         <h3>📤 ຟອມສົ່ງວິດີໂອງານ (ຖ່າຍສົດເທົ່ານັ້ນ)</h3>
 
@@ -137,15 +162,18 @@
           <strong>ກົດການສົ່ງງານ:</strong>
           <ul>
             <li>ຕ້ອງເປັນ <strong>ວິດີໂອຖ່າຍສົດຜ່ານກ້ອງເທົ່ານັ້ນ</strong> (ບໍ່ສາມາດເລືອກໄຟລ໌ເກົ່າຈາກເຄື່ອງໄດ້).</li>
-            <li>ຖ່າຍໄດ້ຍາວສຸດ <strong>2 ນາທີ (02:00)</strong> ຕໍ່ 1 ຄັ້ງ (ລະບົບຈະຢຸດຖ່າຍອັດຕະໂນມັດເມື່ອຄົບເວລາ).</li>
-            <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> (ຫ້າມສົ່ງຜ່ານຄອມພິວເຕີ) ແລະ ຕ້ອງເປີດຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong>.</li>
+            <li>ຖ່າຍໄດ້ຍາວສຸດ <strong>2 ນາທີ (02:00)</strong> ຕໍ່ 1 ຄັ້ງ.</li>
+            <li><strong>1 ຫ້ອງ / ຜູ້ສົ່ງ ສົ່ງໄດ້ 1 ຄັ້ງຕໍ່ອາທິດ</strong> ນອກຈາກໄດ້ຮັບສິດເພີ່ມຈາກແອັດມິນ.</li>
+            <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> ຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong>.</li>
           </ul>
         </div>
+
+        <div id="quotaNotice" class="quota-warn hidden"></div>
 
         <form id="uploadForm">
           <div class="form-group">
             <label>ຊື່ຜູ້ສົ່ງ / ຫ້ອງ / ລະຫັດ:</label>
-            <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ທ້າວ ສົມຊາຍ - ຫ້ອງ 105" required>
+            <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ຫ້ອງ 105" onblur="verifyWeeklyQuota()" required>
           </div>
 
           <div class="form-group">
@@ -156,7 +184,6 @@
           <div class="form-group">
             <label>ຖ່າຍສົດວິດີໂອ (ຍາວສຸດ 2 ນາທີ):</label>
 
-            <!-- ໂໝດ 1: MediaRecorder ຖ່າຍສົດໂດຍກົງໃນໜ້າເວັບ -->
             <div id="liveRecorderBox" class="camera-box">
               <div id="recIndicator" class="rec-badge hidden">● ກຳລັງຖ່າຍສົດ <span id="recTimer">00:00</span> / 02:00</div>
               <video id="cameraPreview" autoplay playsinline muted></video>
@@ -169,7 +196,6 @@
               </div>
             </div>
 
-            <!-- ໂໝດສຳຮອງ (Fallback) ສຳລັບບາງບາວເຊີມືຖືທີ່ບໍ່ຮອງຮັບ MediaRecorder: ບັງຄັບ capture="environment" -->
             <div id="fallbackCaptureBox" class="hidden" style="margin-top: 10px;">
               <input type="file" id="videoFileFallback" accept="video/*" capture="environment">
             </div>
@@ -194,13 +220,24 @@
 
     <!-- ==================== ໜ້າ ADMIN DASHBOARD ==================== -->
     <div id="adminDashboardSection" class="card hidden">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="border:none; margin:0;">📋 ລາຍການສົ່ງວິດີໂອທັງໝົດ</h3>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <h3 style="border:none; margin:0;">📋 ສະຫຼຸບລາຍອາທິດ ແລະ ລາຍການສົ່ງວິດີໂອ</h3>
         <div>
           <button onclick="loadAdminData()" style="padding: 6px 12px; cursor:pointer;">🔄 ໂຫຼດໃໝ່</button>
           <button onclick="logoutAdmin()" style="padding: 6px 12px; background:#ef4444; color:white; border:none; border-radius:5px; cursor:pointer;">ອອກຈາກລະບົບ</button>
         </div>
       </div>
+
+      <!-- ຕົວກອງແຍກອາທິດ -->
+      <div class="week-filter-bar">
+        <label style="margin:0;">ເລືອກອາທິດ:</label>
+        <select id="weekFilterSelect" style="width: auto; min-width: 200px;" onchange="renderWeeklyView()">
+          <option value="ALL">ທຸກອາທິດ</option>
+        </select>
+      </div>
+
+      <!-- ກ່ອງສະຫຼຸບແຍກຕາມອາທິດ -->
+      <div id="weekSummaryGrid" class="week-summary-grid"></div>
 
       <div id="adminLoading" style="text-align:center; padding:20px;">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
 
@@ -208,14 +245,15 @@
         <table id="dataTable" class="hidden">
           <thead>
             <tr>
+              <th>ອາທິດ</th>
               <th>ວັນທີ/ເວລາ</th>
-              <th>ຜູ້ສົ່ງ</th>
+              <th>ຜູ້ສົ່ງ/ຫ້ອງ</th>
               <th>ຫົວຂໍ້ງານ</th>
               <th>ວິດີໂອ</th>
               <th>ສະຖານະ</th>
               <th>ຄະແນນ</th>
               <th>ໝາຍເຫດ</th>
-              <th>ຈັດການ</th>
+              <th>ຈັດການ & ສິດ</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -227,8 +265,9 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGOx_FCmoQsndRALMMwl2GOGudFcsDb7Fo8FT0pEHWoMY2_PeALONPRuSEDGbEk4zlvw/exec";
-    const MAX_RECORD_SECONDS = 120; // ຍາວສຸດ 2 ນາທີ (120 ວິນາທີ)
+    const MAX_RECORD_SECONDS = 120;
     let currentAdminPass = "";
+    let allAdminRows = [];
 
     // ຕົວແປສຳລັບກ້ອງຖ່າຍສົດ
     let cameraStream = null;
@@ -239,7 +278,6 @@
     let recSeconds = 0;
     let useFallbackCapture = false;
 
-    // ກວດສອບ ອຸປະກອນ (ຫ້າມຄອມພິວເຕີ) ແລະ ບາວເຊີທີ່ໄດ້ຮັບການຍອມຮັບ
     function checkDeviceAndBrowser() {
       const ua = navigator.userAgent || "";
       const isMobileOrTablet = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
@@ -252,7 +290,6 @@
         };
       }
 
-      // ກວດບາວເຊີທີສາມ / WebView ຈາກແອັບພາຍນອກທີ່ບໍ່ແມ່ນບາວເຊີມາດຕະຖານ
       const isThirdPartyInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat|Pinterest|Twitter|Zalo/i.test(ua);
       if (isThirdPartyInApp) {
         return {
@@ -261,7 +298,6 @@
         };
       }
 
-      // ກວດວ່າເປັນບາວເຊີມາດຕະຖານສາກົນ: Chrome, Safari, Edge, Firefox, Samsung Internet
       const isAcceptedBrowser = /CriOS|Chrome|EdgA|EdgiOS|FxiOS|Firefox|SamsungBrowser|Safari/i.test(ua);
       if (!isAcceptedBrowser) {
         return {
@@ -273,7 +309,38 @@
       return { allowed: true, reason: "" };
     }
 
-    // ເລີ່ມຕົ້ນກ້ອງຖ່າຍສົດ
+    // ກວດສອບສິດສົ່ງ 1 ຄັ້ງ/ອາທິດ
+    function verifyWeeklyQuota() {
+      const senderName = document.getElementById("senderName").value.trim();
+      const notice = document.getElementById("quotaNotice");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (!senderName) {
+        notice.classList.add("hidden");
+        submitBtn.disabled = false;
+        return Promise.resolve(true);
+      }
+
+      return fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "checkQuota", senderName: senderName })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success" && !data.canSubmit) {
+          notice.innerText = "⚠️ " + data.message;
+          notice.classList.remove("hidden");
+          submitBtn.disabled = true;
+          return false;
+        } else {
+          notice.classList.add("hidden");
+          submitBtn.disabled = false;
+          return true;
+        }
+      })
+      .catch(() => true);
+    }
+
     async function initCamera() {
       const preview = document.getElementById("cameraPreview");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -322,7 +389,6 @@
         }
       }
 
-      // ໃຊ້ bitrate ~350 kbps ເພື່ອໃຫ້ຖ່າຍໄດ້ຍາວ 2 ນາທີ ແລ້ວຂະໜາດໄຟລ໌ຍັງພໍດີສົ່ງຂຶ້ນ Apps Script
       const options = { videoBitsPerSecond: 350000, audioBitsPerSecond: 64000 };
       if (selectedMime) options.mimeType = selectedMime;
       mediaRecorder = new MediaRecorder(cameraStream, options);
@@ -407,7 +473,6 @@
       });
     }
 
-    // ສະຫຼັບໜ້າ User / Admin
     function switchTab(tab) {
       document.getElementById('btnNavUser').classList.remove('active');
       document.getElementById('btnNavAdmin').classList.remove('active');
@@ -445,8 +510,7 @@
       }
     }
 
-    // ສົ່ງຟອມອັບໂຫຼດວິດີໂອຖ່າຍສົດ
-    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
       const check = checkDeviceAndBrowser();
@@ -459,6 +523,9 @@
       const taskTitle = document.getElementById('taskTitle').value.trim();
       const submitBtn = document.getElementById('submitBtn');
       const statusDiv = document.getElementById('userStatus');
+
+      const allowedQuota = await verifyWeeklyQuota();
+      if (!allowedQuota) return;
 
       let videoToUpload = null;
       let originalFileName = "live_video.webm";
@@ -516,6 +583,7 @@
             statusDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
             document.getElementById('uploadForm').reset();
             retakeVideo();
+            verifyWeeklyQuota();
           } else {
             statusDiv.innerHTML = `<div class="alert alert-error">❌ ເກີດຂໍ້ຜິດພາດ: ${data.message}</div>`;
           }
@@ -529,7 +597,6 @@
         });
     });
 
-    // ເຂົ້າສູ່ລະບົບ Admin
     function loginAdmin() {
       const pass = document.getElementById('adminPasswordInput').value;
       const loginStatus = document.getElementById('loginStatus');
@@ -554,7 +621,6 @@
     function loadAdminData() {
       const loading = document.getElementById('adminLoading');
       const table = document.getElementById('dataTable');
-      const tbody = document.getElementById('tableBody');
 
       loading.classList.remove('hidden');
       table.classList.add('hidden');
@@ -567,22 +633,9 @@
       .then(res => {
         loading.classList.add('hidden');
         if (res.status === "success") {
-          tbody.innerHTML = "";
-          res.data.forEach(item => {
-            const badgeClass = item.status === "ກວດແລ້ວ" ? "badge-done" : "badge-wait";
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td>${item.timestamp}</td>
-              <td><strong>${item.senderName}</strong></td>
-              <td>${item.taskTitle}</td>
-              <td><a href="${item.videoUrl}" target="_blank" class="video-link">▶ ເບິ່ງວິດີໂອ</a></td>
-              <td><span class="badge ${badgeClass}">${item.status}</span></td>
-              <td><input type="number" id="score_${item.rowIndex}" value="${item.score}" style="width:70px;" placeholder="0-10"></td>
-              <td><input type="text" id="remark_${item.rowIndex}" value="${item.remark}" style="width:130px;" placeholder="ຄຳເຫັນ..."></td>
-              <td><button class="btn-save" onclick="saveGrade(${item.rowIndex}, this)">ບັນທຶກ</button></td>
-            `;
-            tbody.appendChild(tr);
-          });
+          allAdminRows = res.data || [];
+          populateWeekFilter(allAdminRows);
+          renderWeeklyView();
           table.classList.remove('hidden');
         } else {
           alert(res.message);
@@ -590,6 +643,98 @@
       })
       .catch(() => {
         loading.innerText = "❌ ໂຫຼດຂໍ້ມູນລົ້ມເຫຼວ";
+      });
+    }
+
+    function populateWeekFilter(rows) {
+      const select = document.getElementById("weekFilterSelect");
+      const prevValue = select.value || "ALL";
+      const weeks = Array.from(new Set(rows.map(r => r.weekKey || "ບໍ່ລະບຸອາທິດ")));
+
+      select.innerHTML = `<option value="ALL">ທຸກອາທິດ (${rows.length})</option>`;
+      weeks.forEach(w => {
+        const count = rows.filter(r => r.weekKey === w).length;
+        const opt = document.createElement("option");
+        opt.value = w;
+        opt.innerText = `ອາທິດ ${w} (${count} ລາຍການ)`;
+        select.appendChild(opt);
+      });
+
+      if (prevValue === "ALL" || weeks.includes(prevValue)) {
+        select.value = prevValue;
+      }
+    }
+
+    function renderWeeklyView() {
+      const selectedWeek = document.getElementById("weekFilterSelect").value;
+      const summaryGrid = document.getElementById("weekSummaryGrid");
+      const tbody = document.getElementById('tableBody');
+
+      // ສະຫຼຸບແຍກຕາມອາທິດ
+      const groups = {};
+      allAdminRows.forEach(item => {
+        const wk = item.weekKey || "ບໍ່ລະບຸອາທິດ";
+        if (!groups[wk]) {
+          groups[wk] = { week: wk, total: 0, checked: 0, senders: new Set(), scoreSum: 0, scoreCount: 0 };
+        }
+        groups[wk].total++;
+        if (item.status === "ກວດແລ້ວ") groups[wk].checked++;
+        if (item.senderName) groups[wk].senders.add(String(item.senderName).trim());
+        const numScore = parseFloat(item.score);
+        if (!isNaN(numScore)) {
+          groups[wk].scoreSum += numScore;
+          groups[wk].scoreCount++;
+        }
+      });
+
+      summaryGrid.innerHTML = "";
+      Object.values(groups).forEach(g => {
+        const avg = g.scoreCount > 0 ? (g.scoreSum / g.scoreCount).toFixed(1) : "-";
+        const isSelected = selectedWeek === g.week;
+        const box = document.createElement("div");
+        box.className = `week-box ${isSelected ? "active-week" : ""}`;
+        box.style.cursor = "pointer";
+        box.onclick = () => {
+          document.getElementById("weekFilterSelect").value = g.week;
+          renderWeeklyView();
+        };
+        box.innerHTML = `
+          <div class="week-title">🗓 ອາທິດ ${g.week}</div>
+          <div class="week-meta">
+            ສົ່ງແລ້ວ: <strong>${g.total}</strong> ຄັ້ງ (${g.senders.size} ຫ້ອງ/ຜູ້ສົ່ງ)<br>
+            ກວດແລ້ວ: <strong>${g.checked}</strong> / ${g.total} | ຄະແນນສະເລ່ຍ: <strong>${avg}</strong>
+          </div>
+        `;
+        summaryGrid.appendChild(box);
+      });
+
+      // ສະແດງຕາຕະລາງຕາມອາທິດທີ່ເລືອກ
+      const filteredRows = selectedWeek === "ALL"
+        ? allAdminRows
+        : allAdminRows.filter(r => r.weekKey === selectedWeek);
+
+      tbody.innerHTML = "";
+      filteredRows.forEach(item => {
+        const badgeClass = item.status === "ກວດແລ້ວ" ? "badge-done" : "badge-wait";
+        const hasGranted = String(item.extraQuota || "").toUpperCase() === "GRANTED";
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="badge badge-week">${item.weekKey}</span></td>
+          <td>${item.timestamp}</td>
+          <td><strong>${item.senderName}</strong></td>
+          <td>${item.taskTitle}</td>
+          <td><a href="${item.videoUrl}" target="_blank" class="video-link">▶ ເບິ່ງວິດີໂອ</a></td>
+          <td><span class="badge ${badgeClass}">${item.status}</span></td>
+          <td><input type="number" id="score_${item.rowIndex}" value="${item.score}" style="width:65px;" placeholder="0-10"></td>
+          <td><input type="text" id="remark_${item.rowIndex}" value="${item.remark}" style="width:120px;" placeholder="ຄຳເຫັນ..."></td>
+          <td>
+            <button class="btn-save" onclick="saveGrade(${item.rowIndex}, this)">ບັນທຶກ</button><br>
+            <button class="btn-grant" ${hasGranted ? "disabled" : ""} onclick="grantExtra(${item.rowIndex}, this)">
+              ${hasGranted ? "✓ ໃຫ້ສິດແລ້ວ" : "+ ອະນຸມັດສົ່ງເພີ່ມ"}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
@@ -624,7 +769,36 @@
       });
     }
 
-    // ກວດສອບທັນທີເມື່ອໂຫຼດໜ້າເວັບ
+    function grantExtra(rowIndex, btn) {
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "grantExtraSubmit",
+          password: currentAdminPass,
+          rowIndex: rowIndex
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === "success") {
+          alert("✅ " + res.message);
+          loadAdminData();
+        } else {
+          alert("❌ " + res.message);
+          btn.disabled = false;
+          btn.innerText = "+ ອະນຸມັດສົ່ງເພີ່ມ";
+        }
+      })
+      .catch(() => {
+        alert("❌ ອະນຸມັດສິດບໍ່ສຳເລັດ");
+        btn.disabled = false;
+        btn.innerText = "+ ອະນຸມັດສົ່ງເພີ່ມ";
+      });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       applyUserAccessRules();
     });
