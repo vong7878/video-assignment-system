@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ລະບົບສົ່ງວິດີໂອ ແລະ ກວດງານ</title>
+  <title>ລະບົບສົ່ງວິດີໂອຖ່າຍສົດ ແລະ ກວດງານ</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans Lao', sans-serif; }
@@ -15,17 +15,17 @@
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
-    .navbar h2 { margin: 0; font-size: 1.2rem; }
+    .navbar h2 { margin: 0; font-size: 1.1rem; }
     .nav-btns button {
-      background: #334155; color: white; border: none; padding: 8px 15px;
-      border-radius: 6px; cursor: pointer; margin-left: 8px; font-weight: 600;
+      background: #334155; color: white; border: none; padding: 8px 14px;
+      border-radius: 6px; cursor: pointer; margin-left: 6px; font-weight: 600;
     }
     .nav-btns button.active { background: #2563eb; }
 
     /* Container */
-    .container { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
     .card {
-      background: white; padding: 25px; border-radius: 12px;
+      background: white; padding: 22px; border-radius: 12px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;
     }
     h3 { margin-top: 0; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
@@ -43,6 +43,44 @@
     }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Live Camera Box */
+    .camera-box {
+      background: #0f172a; border-radius: 10px; padding: 12px; color: white; margin-top: 10px;
+    }
+    video {
+      width: 100%; max-height: 360px; border-radius: 8px; background: #000; display: block;
+    }
+    .cam-controls {
+      display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .cam-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-rec { background: #dc2626; color: white; }
+    .btn-stop { background: #f59e0b; color: #0f172a; }
+    .btn-retake { background: #475569; color: white; }
+    .rec-badge {
+      display: inline-block; background: #dc2626; color: white;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* Rule Notice */
+    .rule-box {
+      background: #eff6ff; border-left: 4px solid #2563eb;
+      padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92rem;
+    }
+    .rule-box ul { margin: 6px 0 0 0; padding-left: 18px; }
+    .rule-box li { margin-bottom: 4px; }
+
+    /* Blocked Screen */
+    .blocked-card {
+      background: #fef2f2; border: 2px solid #ef4444; color: #7f1d1d;
+      padding: 24px; border-radius: 12px; text-align: center;
+    }
+    .blocked-card h3 { color: #991b1b; border: none; }
 
     /* Admin Table */
     .table-responsive { overflow-x: auto; }
@@ -71,7 +109,7 @@
 
   <!-- Navbar -->
   <div class="navbar">
-    <h2>📹 ລະບົບສົ່ງວິດີໂອງານ</h2>
+    <h2>📹 ລະບົບສົ່ງວິດີໂອຖ່າຍສົດ</h2>
     <div class="nav-btns">
       <button id="btnNavUser" class="active" onclick="switchTab('user')">ໜ້າສົ່ງງານ (User)</button>
       <button id="btnNavAdmin" onclick="switchTab('admin')">ໜ້າແອັດມິນ (Admin)</button>
@@ -81,27 +119,66 @@
   <div class="container">
 
     <!-- ==================== ໜ້າ USER ==================== -->
-    <div id="userSection" class="card">
-      <h3>📤 ຟອມສົ່ງວິດີໂອງານ</h3>
-      <form id="uploadForm">
-        <div class="form-group">
-          <label>ຊື່ຜູ້ສົ່ງ / ຫ້ອງ / ລະຫັດ:</label>
-          <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ທ້າວ ສົມຊາຍ - ຫ້ອງ 105" required>
+    <div id="userSection">
+      <!-- ຈໍສະແດງກໍລະນີຖືກບລັອກອຸປະກອນ ຫຼື ບາວເຊີ -->
+      <div id="blockedView" class="blocked-card hidden">
+        <h3>⛔ ບໍ່ອະນຸຍາດໃຫ້ສົ່ງງານໃນອຸປະກອນ ຫຼື ບາວເຊີນີ້</h3>
+        <p id="blockedReason" style="font-weight: 600;"></p>
+        <p style="font-size: 0.92rem; margin-bottom: 0;">
+          ກະລຸນາເປີດລິ້ງນີ້ຜ່ານ <strong>ມືຖື ຫຼື ແທັບເລັດ</strong> ໂດຍໃຊ້ <strong>Chrome, Safari, Edge, Firefox ຫຼື Samsung Internet</strong> (ຫ້າມເປີດຜ່ານບາວເຊີໃນແອັບ Facebook, Line, TikTok, Instagram).
+        </p>
+      </div>
+
+      <!-- ຟອມສົ່ງວິດີໂອຖ່າຍສົດ -->
+      <div id="userFormCard" class="card">
+        <h3>📤 ຟອມສົ່ງວິດີໂອງານ (ຖ່າຍສົດເທົ່ານັ້ນ)</h3>
+
+        <div class="rule-box">
+          <strong>ກົດການສົ່ງງານ:</strong>
+          <ul>
+            <li>ຕ້ອງເປັນ <strong>ວິດີໂອຖ່າຍສົດຜ່ານກ້ອງເທົ່ານັ້ນ</strong> (ບໍ່ສາມາດເລືອກໄຟລ໌ເກົ່າຈາກເຄື່ອງໄດ້).</li>
+            <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> (ຫ້າມສົ່ງຜ່ານຄອມພິວເຕີ).</li>
+            <li>ຕ້ອງເປີດຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong> (Chrome, Safari, Edge, Firefox, Samsung Internet).</li>
+          </ul>
         </div>
 
-        <div class="form-group">
-          <label>ຫົວຂໍ້ງານ / ລາຍລະອຽດ:</label>
-          <input type="text" id="taskTitle" placeholder="ຕົວຢ່າງ: ວິດີໂອອະນາໄມປະຈຳອາທິດ" required>
-        </div>
+        <form id="uploadForm">
+          <div class="form-group">
+            <label>ຊື່ຜູ້ສົ່ງ / ຫ້ອງ / ລະຫັດ:</label>
+            <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ທ້າວ ສົມຊາຍ - ຫ້ອງ 105" required>
+          </div>
 
-        <div class="form-group">
-          <label>ເລືອກໄຟລ໌ວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 25MB):</label>
-          <input type="file" id="videoFile" accept="video/*" required>
-        </div>
+          <div class="form-group">
+            <label>ຫົວຂໍ້ງານ / ລາຍລະອຽດ:</label>
+            <input type="text" id="taskTitle" placeholder="ຕົວຢ່າງ: ວິດີໂອອະນາໄມປະຈຳອາທິດ" required>
+          </div>
 
-        <button type="submit" id="submitBtn" class="btn-primary">ສົ່ງວິດີໂອ</button>
-      </form>
-      <div id="userStatus"></div>
+          <div class="form-group">
+            <label>ຖ່າຍສົດວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 25MB):</label>
+
+            <!-- ໂໝດ 1: MediaRecorder ຖ່າຍສົດໂດຍກົງໃນໜ້າເວັບ -->
+            <div id="liveRecorderBox" class="camera-box">
+              <div id="recIndicator" class="rec-badge hidden">● ກຳລັງຖ່າຍສົດ <span id="recTimer">00:00</span></div>
+              <video id="cameraPreview" autoplay playsinline muted></video>
+              <video id="recordedPreview" class="hidden" controls playsinline></video>
+
+              <div class="cam-controls">
+                <button type="button" id="btnStartRec" class="cam-btn btn-rec" onclick="startRecording()">🎥 ເລີ່ມຖ່າຍສົດ</button>
+                <button type="button" id="btnStopRec" class="cam-btn btn-stop hidden" onclick="stopRecording()">⏹ ຢຸດຖ່າຍ</button>
+                <button type="button" id="btnRetake" class="cam-btn btn-retake hidden" onclick="retakeVideo()">🔄 ຖ່າຍໃໝ່</button>
+              </div>
+            </div>
+
+            <!-- ໂໝດສຳຮອງ (Fallback) ສຳລັບບາງບາວເຊີມືຖືທີ່ບໍ່ຮອງຮັບ MediaRecorder: ບັງຄັບ capture="environment" -->
+            <div id="fallbackCaptureBox" class="hidden" style="margin-top: 10px;">
+              <input type="file" id="videoFileFallback" accept="video/*" capture="environment">
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">ສົ່ງວິດີໂອຖ່າຍສົດ</button>
+        </form>
+        <div id="userStatus"></div>
+      </div>
     </div>
 
     <!-- ==================== ໜ້າ ADMIN LOGIN ==================== -->
@@ -152,6 +229,153 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGOx_FCmoQsndRALMMwl2GOGudFcsDb7Fo8FT0pEHWoMY2_PeALONPRuSEDGbEk4zlvw/exec";
     let currentAdminPass = "";
 
+    // ຕົວແປສຳລັບກ້ອງຖ່າຍສົດ
+    let cameraStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBlob = null;
+    let recInterval = null;
+    let recSeconds = 0;
+    let useFallbackCapture = false;
+
+    // ກວດສອບ ອຸປະກອນ (ຫ້າມຄອມພິວເຕີ) ແລະ ບາວເຊີທີ່ໄດ້ຮັບການຍອມຮັບ
+    function checkDeviceAndBrowser() {
+      const ua = navigator.userAgent || "";
+      const isMobileOrTablet = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      if (!isMobileOrTablet) {
+        return {
+          allowed: false,
+          reason: "ກວດພົບວ່າເຈົ້າກຳລັງໃຊ້ງານຜ່ານຄອມພິວເຕີ (PC/Laptop). ລະບົບອະນຸຍາດໃຫ້ສົ່ງງານສະເພາະມືຖື ແລະ ແທັບເລັດເທົ່ານັ້ນ."
+        };
+      }
+
+      // ກວດບາວເຊີທີສາມ / WebView ຈາກແອັບພາຍນອກທີ່ບໍ່ແມ່ນບາວເຊີມາດຕະຖານ
+      const isThirdPartyInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat|Pinterest|Twitter/i.test(ua);
+      if (isThirdPartyInApp) {
+        return {
+          allowed: false,
+          reason: "ກວດພົບວ່າເຈົ້າເປີດຜ່ານບາວເຊີໃນແອັບພາຍນອກ (ເຊັ່ນ Facebook, Line, TikTok, Instagram). ກະລຸນາເປີດໃນ Chrome ຫຼື Safari ໂດຍກົງ."
+        };
+      }
+
+      // ກວດວ່າເປັນບາວເຊີມາດຕະຖານສາກົນ: Chrome, Safari, Edge, Firefox, Samsung Internet
+      const isAcceptedBrowser = /CriOS|Chrome|EdgA|EdgiOS|FxiOS|Firefox|SamsungBrowser|Safari/i.test(ua);
+      if (!isAcceptedBrowser) {
+        return {
+          allowed: false,
+          reason: "ບາວເຊີທີ່ໃຊ້ຢູ່ບໍ່ໄດ້ຢູ່ໃນລາຍຊື່ບາວເຊີມາດຕະຖານທີ່ລະບົບຍອມຮັບ (Chrome, Safari, Edge, Firefox, Samsung Internet)."
+        };
+      }
+
+      return { allowed: true, reason: "" };
+    }
+
+    // ເລີ່ມຕົ້ນກ້ອງຖ່າຍສົດ
+    async function initCamera() {
+      const preview = document.getElementById("cameraPreview");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        enableFallbackMode();
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: true
+        });
+        preview.srcObject = cameraStream;
+      } catch (err) {
+        // ຖ້າເປີດກ້ອງສົດໂດຍກົງບໍ່ໄດ້ ໃຫ້ໃຊ້ input capture="environment" ແທນການເລືອກໄຟລ໌
+        enableFallbackMode();
+      }
+    }
+
+    function enableFallbackMode() {
+      useFallbackCapture = true;
+      document.getElementById("liveRecorderBox").classList.add("hidden");
+      document.getElementById("fallbackCaptureBox").classList.remove("hidden");
+    }
+
+    function startRecording() {
+      if (!cameraStream) {
+        alert("❌ ບໍ່ສາມາດເຂົ້າເຖິງກ້ອງໄດ້ ກະລຸນາອະນຸຍາດສິດກ້ອງໃນບາວເຊີ.");
+        return;
+      }
+
+      recordedChunks = [];
+      recordedBlob = null;
+      document.getElementById("recordedPreview").classList.add("hidden");
+      document.getElementById("cameraPreview").classList.remove("hidden");
+
+      const mimeTypes = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+      let selectedMime = "";
+      for (const m of mimeTypes) {
+        if (MediaRecorder.isTypeSupported(m)) {
+          selectedMime = m;
+          break;
+        }
+      }
+
+      mediaRecorder = selectedMime ? new MediaRecorder(cameraStream, { mimeType: selectedMime }) : new MediaRecorder(cameraStream);
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          recordedChunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const finalType = mediaRecorder.mimeType || "video/webm";
+        recordedBlob = new Blob(recordedChunks, { type: finalType });
+        const url = URL.createObjectURL(recordedBlob);
+        const recPreview = document.getElementById("recordedPreview");
+        recPreview.src = url;
+        document.getElementById("cameraPreview").classList.add("hidden");
+        recPreview.classList.remove("hidden");
+        document.getElementById("btnRetake").classList.remove("hidden");
+      };
+
+      mediaRecorder.start();
+      recSeconds = 0;
+      updateTimerText();
+      document.getElementById("recIndicator").classList.remove("hidden");
+      document.getElementById("btnStartRec").classList.add("hidden");
+      document.getElementById("btnStopRec").classList.remove("hidden");
+      document.getElementById("btnRetake").classList.add("hidden");
+
+      recInterval = setInterval(() => {
+        recSeconds++;
+        updateTimerText();
+      }, 1000);
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      clearInterval(recInterval);
+      document.getElementById("recIndicator").classList.add("hidden");
+      document.getElementById("btnStopRec").classList.add("hidden");
+    }
+
+    function retakeVideo() {
+      recordedBlob = null;
+      recordedChunks = [];
+      document.getElementById("recordedPreview").classList.add("hidden");
+      document.getElementById("cameraPreview").classList.remove("hidden");
+      document.getElementById("btnRetake").classList.add("hidden");
+      document.getElementById("btnStartRec").classList.remove("hidden");
+    }
+
+    function updateTimerText() {
+      const mins = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+      const secs = String(recSeconds % 60).padStart(2, "0");
+      document.getElementById("recTimer").innerText = `${mins}:${secs}`;
+    }
+
+    // ສະຫຼັບໜ້າ User / Admin
     function switchTab(tab) {
       document.getElementById('btnNavUser').classList.remove('active');
       document.getElementById('btnNavAdmin').classList.remove('active');
@@ -162,6 +386,7 @@
       if (tab === 'user') {
         document.getElementById('btnNavUser').classList.add('active');
         document.getElementById('userSection').classList.remove('hidden');
+        applyUserAccessRules();
       } else {
         document.getElementById('btnNavAdmin').classList.add('active');
         if (currentAdminPass === "99922246") {
@@ -173,24 +398,68 @@
       }
     }
 
+    function applyUserAccessRules() {
+      const check = checkDeviceAndBrowser();
+      if (!check.allowed) {
+        document.getElementById("userFormCard").classList.add("hidden");
+        document.getElementById("blockedView").classList.remove("hidden");
+        document.getElementById("blockedReason").innerText = check.reason;
+      } else {
+        document.getElementById("blockedView").classList.add("hidden");
+        document.getElementById("userFormCard").classList.remove("hidden");
+        if (!cameraStream && !useFallbackCapture) {
+          initCamera();
+        }
+      }
+    }
+
+    // ສົ່ງຟອມອັບໂຫຼດວິດີໂອຖ່າຍສົດ
     document.getElementById('uploadForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      const fileInput = document.getElementById('videoFile');
-      const file = fileInput.files[0];
+
+      const check = checkDeviceAndBrowser();
+      if (!check.allowed) {
+        applyUserAccessRules();
+        return;
+      }
+
       const senderName = document.getElementById('senderName').value.trim();
       const taskTitle = document.getElementById('taskTitle').value.trim();
       const submitBtn = document.getElementById('submitBtn');
       const statusDiv = document.getElementById('userStatus');
 
-      if (!file) return;
+      let videoToUpload = null;
+      let originalFileName = "live_video.webm";
+      let mimeType = "video/webm";
 
-      if (file.size > 28 * 1024 * 1024) {
-        statusDiv.innerHTML = `<div class="alert alert-error">❌ ໄຟລ໌ໃຫຍ່ເກີນໄປ! ກະລຸນາເລືອກວິດີໂອທີ່ມີຂະໜາດນ້ອຍກວ່າ 28MB.</div>`;
+      if (!useFallbackCapture) {
+        if (!recordedBlob) {
+          statusDiv.innerHTML = `<div class="alert alert-error">❌ ກະລຸນາກົດ "ເລີ່ມຖ່າຍສົດ" ແລະ "ຢຸດຖ່າຍ" ກ່ອນສົ່ງວິດີໂອ.</div>`;
+          return;
+        }
+        videoToUpload = recordedBlob;
+        mimeType = recordedBlob.type || "video/webm";
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        originalFileName = `live_${Date.now()}.${ext}`;
+      } else {
+        const fileInput = document.getElementById('videoFileFallback');
+        const file = fileInput.files[0];
+        if (!file) {
+          statusDiv.innerHTML = `<div class="alert alert-error">❌ ກະລຸນາຖ່າຍວິດີໂອສົດຜ່ານກ້ອງກ່ອນ.</div>`;
+          return;
+        }
+        videoToUpload = file;
+        mimeType = file.type || "video/mp4";
+        originalFileName = file.name || `live_${Date.now()}.mp4`;
+      }
+
+      if (videoToUpload.size > 28 * 1024 * 1024) {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ໄຟລ໌ວິດີໂອໃຫຍ່ເກີນໄປ (ເກີນ 28MB)! ກະລຸນາຖ່າຍໃຫ້ສັ້ນລົງ.</div>`;
         return;
       }
 
       submitBtn.disabled = true;
-      submitBtn.innerText = "⏳ ກຳລັງອັບໂຫຼດວິດີໂອ ກະລຸນາລໍຖ້າ...";
+      submitBtn.innerText = "⏳ ກຳລັງອັບໂຫຼດວິດີໂອຖ່າຍສົດ ກະລຸນາລໍຖ້າ...";
       statusDiv.innerHTML = "";
 
       const reader = new FileReader();
@@ -200,8 +469,8 @@
           action: "upload",
           senderName: senderName,
           taskTitle: taskTitle,
-          fileName: `${senderName}_${Date.now()}_${file.name}`,
-          mimeType: file.type,
+          fileName: `${senderName}_${Date.now()}_${originalFileName}`,
+          mimeType: mimeType,
           fileData: base64Data
         };
 
@@ -214,6 +483,7 @@
           if (data.status === "success") {
             statusDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
             document.getElementById('uploadForm').reset();
+            retakeVideo();
           } else {
             statusDiv.innerHTML = `<div class="alert alert-error">❌ ເກີດຂໍ້ຜິດພາດ: ${data.message}</div>`;
           }
@@ -223,12 +493,13 @@
         })
         .finally(() => {
           submitBtn.disabled = false;
-          submitBtn.innerText = "ສົ່ງວິດີໂອ";
+          submitBtn.innerText = "ສົ່ງວິດີໂອຖ່າຍສົດ";
         });
       };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(videoToUpload);
     });
 
+    // ເຂົ້າສູ່ລະບົບ Admin
     function loginAdmin() {
       const pass = document.getElementById('adminPasswordInput').value;
       const loginStatus = document.getElementById('loginStatus');
@@ -322,6 +593,11 @@
         btn.innerText = "ບັນທຶກ";
       });
     }
+
+    // ກວດສອບທັນທີເມື່ອໂຫຼດໜ້າເວັບ
+    window.addEventListener("DOMContentLoaded", () => {
+      applyUserAccessRules();
+    });
   </script>
 </body>
 </html>
