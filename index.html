@@ -137,8 +137,8 @@
           <strong>ກົດການສົ່ງງານ:</strong>
           <ul>
             <li>ຕ້ອງເປັນ <strong>ວິດີໂອຖ່າຍສົດຜ່ານກ້ອງເທົ່ານັ້ນ</strong> (ບໍ່ສາມາດເລືອກໄຟລ໌ເກົ່າຈາກເຄື່ອງໄດ້).</li>
-            <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> (ຫ້າມສົ່ງຜ່ານຄອມພິວເຕີ).</li>
-            <li>ຕ້ອງເປີດຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong> (Chrome, Safari, Edge, Firefox, Samsung Internet).</li>
+            <li>ຖ່າຍໄດ້ຍາວສຸດ <strong>2 ນາທີ (02:00)</strong> ຕໍ່ 1 ຄັ້ງ (ລະບົບຈະຢຸດຖ່າຍອັດຕະໂນມັດເມື່ອຄົບເວລາ).</li>
+            <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> (ຫ້າມສົ່ງຜ່ານຄອມພິວເຕີ) ແລະ ຕ້ອງເປີດຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong>.</li>
           </ul>
         </div>
 
@@ -154,16 +154,16 @@
           </div>
 
           <div class="form-group">
-            <label>ຖ່າຍສົດວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 15MB ຫຼື ປະມານ 10-20 ວິນາທີ):</label>
+            <label>ຖ່າຍສົດວິດີໂອ (ຍາວສຸດ 2 ນາທີ):</label>
 
             <!-- ໂໝດ 1: MediaRecorder ຖ່າຍສົດໂດຍກົງໃນໜ້າເວັບ -->
             <div id="liveRecorderBox" class="camera-box">
-              <div id="recIndicator" class="rec-badge hidden">● ກຳລັງຖ່າຍສົດ <span id="recTimer">00:00</span></div>
+              <div id="recIndicator" class="rec-badge hidden">● ກຳລັງຖ່າຍສົດ <span id="recTimer">00:00</span> / 02:00</div>
               <video id="cameraPreview" autoplay playsinline muted></video>
               <video id="recordedPreview" class="hidden" controls playsinline></video>
 
               <div class="cam-controls">
-                <button type="button" id="btnStartRec" class="cam-btn btn-rec" onclick="startRecording()">🎥 ເລີ່ມຖ່າຍສົດ</button>
+                <button type="button" id="btnStartRec" class="cam-btn btn-rec" onclick="startRecording()">🎥 ເລີ່ມຖ່າຍສົດ (ສຸດ 2 ນາທີ)</button>
                 <button type="button" id="btnStopRec" class="cam-btn btn-stop hidden" onclick="stopRecording()">⏹ ຢຸດຖ່າຍ</button>
                 <button type="button" id="btnRetake" class="cam-btn btn-retake hidden" onclick="retakeVideo()">🔄 ຖ່າຍໃໝ່</button>
               </div>
@@ -227,6 +227,7 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGOx_FCmoQsndRALMMwl2GOGudFcsDb7Fo8FT0pEHWoMY2_PeALONPRuSEDGbEk4zlvw/exec";
+    const MAX_RECORD_SECONDS = 120; // ຍາວສຸດ 2 ນາທີ (120 ວິນາທີ)
     let currentAdminPass = "";
 
     // ຕົວແປສຳລັບກ້ອງຖ່າຍສົດ
@@ -282,7 +283,11 @@
 
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
           audio: true
         });
         preview.srcObject = cameraStream;
@@ -317,7 +322,8 @@
         }
       }
 
-      const options = { videoBitsPerSecond: 800000 };
+      // ໃຊ້ bitrate ~350 kbps ເພື່ອໃຫ້ຖ່າຍໄດ້ຍາວ 2 ນາທີ ແລ້ວຂະໜາດໄຟລ໌ຍັງພໍດີສົ່ງຂຶ້ນ Apps Script
+      const options = { videoBitsPerSecond: 350000, audioBitsPerSecond: 64000 };
       if (selectedMime) options.mimeType = selectedMime;
       mediaRecorder = new MediaRecorder(cameraStream, options);
 
@@ -338,7 +344,7 @@
         document.getElementById("btnRetake").classList.remove("hidden");
       };
 
-      mediaRecorder.start();
+      mediaRecorder.start(1000);
       recSeconds = 0;
       updateTimerText();
       document.getElementById("recIndicator").classList.remove("hidden");
@@ -349,6 +355,9 @@
       recInterval = setInterval(() => {
         recSeconds++;
         updateTimerText();
+        if (recSeconds >= MAX_RECORD_SECONDS) {
+          stopRecording();
+        }
       }, 1000);
     }
 
@@ -364,6 +373,8 @@
     function retakeVideo() {
       recordedBlob = null;
       recordedChunks = [];
+      recSeconds = 0;
+      updateTimerText();
       clearInterval(recInterval);
       document.getElementById("recIndicator").classList.add("hidden");
       document.getElementById("recordedPreview").classList.add("hidden");
@@ -475,7 +486,7 @@
       }
 
       if (videoToUpload.size > 15 * 1024 * 1024) {
-        statusDiv.innerHTML = `<div class="alert alert-error">❌ ວິດີໂອໃຫຍ່ເກີນ 15MB! ກະລຸນາຖ່າຍໃຫ້ສັ້ນລົງ (ປະມານ 10-20 ວິນາທີ).</div>`;
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ໄຟລ໌ວິດີໂອໃຫຍ່ເກີນ 15MB! ກະລຸນາຖ່າຍໃຫ້ສັ້ນລົງ.</div>`;
         return;
       }
 
