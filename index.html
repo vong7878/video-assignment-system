@@ -161,9 +161,10 @@
         <div class="rule-box">
           <strong>ກົດການສົ່ງງານ:</strong>
           <ul>
+            <li>ຊ່ອງ <strong>ຫ້ອງ</strong> ຕ້ອງເປັນ <strong>ຕົວເລກເທົ່ານັ້ນ</strong> (ເຊັ່ນ: 104, 105, 108).</li>
             <li>ຕ້ອງເປັນ <strong>ວິດີໂອຖ່າຍສົດຜ່ານກ້ອງເທົ່ານັ້ນ</strong> (ບໍ່ສາມາດເລືອກໄຟລ໌ເກົ່າຈາກເຄື່ອງໄດ້).</li>
             <li>ຖ່າຍໄດ້ຍາວສຸດ <strong>2 ນາທີ (02:00)</strong> ຕໍ່ 1 ຄັ້ງ.</li>
-            <li><strong>1 ຫ້ອງ / ຜູ້ສົ່ງ ສົ່ງໄດ້ 1 ຄັ້ງຕໍ່ອາທິດ</strong> ນອກຈາກໄດ້ຮັບສິດເພີ່ມຈາກແອັດມິນ.</li>
+            <li><strong>1 ຫ້ອງ ສົ່ງໄດ້ 1 ຄັ້ງຕໍ່ອາທິດ</strong> ນອກຈາກໄດ້ຮັບສິດເພີ່ມຈາກແອັດມິນ.</li>
             <li>ອະນຸຍາດສະເພາະ <strong>ມືຖື / ແທັບເລັດ</strong> ຜ່ານ <strong>ບາວເຊີມາດຕະຖານ</strong>.</li>
           </ul>
         </div>
@@ -172,8 +173,8 @@
 
         <form id="uploadForm">
           <div class="form-group">
-            <label>ຊື່ຜູ້ສົ່ງ / ຫ້ອງ / ລະຫັດ:</label>
-            <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ຫ້ອງ 105" onblur="verifyWeeklyQuota()" required>
+            <label>ເລກຫ້ອງ (ຕົວເລກເທົ່ານັ້ນ):</label>
+            <input type="text" id="senderName" inputmode="numeric" pattern="[0-9]+" placeholder="ຕົວຢ່າງ: 105" oninput="enforceDigitsOnly(this)" onblur="verifyWeeklyQuota()" required>
           </div>
 
           <div class="form-group">
@@ -228,7 +229,6 @@
         </div>
       </div>
 
-      <!-- ຕົວກອງແຍກອາທິດ -->
       <div class="week-filter-bar">
         <label style="margin:0;">ເລືອກອາທິດ:</label>
         <select id="weekFilterSelect" style="width: auto; min-width: 200px;" onchange="renderWeeklyView()">
@@ -236,7 +236,6 @@
         </select>
       </div>
 
-      <!-- ກ່ອງສະຫຼຸບແຍກຕາມອາທິດ -->
       <div id="weekSummaryGrid" class="week-summary-grid"></div>
 
       <div id="adminLoading" style="text-align:center; padding:20px;">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
@@ -247,7 +246,7 @@
             <tr>
               <th>ອາທິດ</th>
               <th>ວັນທີ/ເວລາ</th>
-              <th>ຜູ້ສົ່ງ/ຫ້ອງ</th>
+              <th>ເລກຫ້ອງ</th>
               <th>ຫົວຂໍ້ງານ</th>
               <th>ວິດີໂອ</th>
               <th>ສະຖານະ</th>
@@ -269,7 +268,6 @@
     let currentAdminPass = "";
     let allAdminRows = [];
 
-    // ຕົວແປສຳລັບກ້ອງຖ່າຍສົດ
     let cameraStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -277,6 +275,17 @@
     let recInterval = null;
     let recSeconds = 0;
     let useFallbackCapture = false;
+
+    function enforceDigitsOnly(input) {
+      const cleaned = input.value.replace(/[^0-9]/g, "");
+      if (input.value !== cleaned) {
+        input.value = cleaned;
+      }
+    }
+
+    function isValidRoomNumber(val) {
+      return /^[0-9]+$/.test(String(val || "").trim());
+    }
 
     function checkDeviceAndBrowser() {
       const ua = navigator.userAgent || "";
@@ -309,21 +318,29 @@
       return { allowed: true, reason: "" };
     }
 
-    // ກວດສອບສິດສົ່ງ 1 ຄັ້ງ/ອາທິດ
     function verifyWeeklyQuota() {
-      const senderName = document.getElementById("senderName").value.trim();
+      const roomInput = document.getElementById("senderName");
+      enforceDigitsOnly(roomInput);
+      const roomNumber = roomInput.value.trim();
       const notice = document.getElementById("quotaNotice");
       const submitBtn = document.getElementById("submitBtn");
 
-      if (!senderName) {
+      if (!roomNumber) {
         notice.classList.add("hidden");
         submitBtn.disabled = false;
         return Promise.resolve(true);
       }
 
+      if (!isValidRoomNumber(roomNumber)) {
+        notice.innerText = "⚠️ ຫ້ອງຕ້ອງເປັນຕົວເລກເທົ່ານັ້ນ (0-9)";
+        notice.classList.remove("hidden");
+        submitBtn.disabled = true;
+        return Promise.resolve(false);
+      }
+
       return fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "checkQuota", senderName: senderName })
+        body: JSON.stringify({ action: "checkQuota", senderName: roomNumber })
       })
       .then(res => res.json())
       .then(data => {
@@ -519,10 +536,17 @@
         return;
       }
 
-      const senderName = document.getElementById('senderName').value.trim();
+      const roomInput = document.getElementById('senderName');
+      enforceDigitsOnly(roomInput);
+      const roomNumber = roomInput.value.trim();
       const taskTitle = document.getElementById('taskTitle').value.trim();
       const submitBtn = document.getElementById('submitBtn');
       const statusDiv = document.getElementById('userStatus');
+
+      if (!isValidRoomNumber(roomNumber)) {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ຫ້ອງຕ້ອງເປັນຕົວເລກເທົ່ານັ້ນ (0-9)!</div>`;
+        return;
+      }
 
       const allowedQuota = await verifyWeeklyQuota();
       if (!allowedQuota) return;
@@ -565,9 +589,9 @@
         .then((base64Data) => {
           const payload = {
             action: "upload",
-            senderName: senderName,
+            senderName: roomNumber,
             taskTitle: taskTitle,
-            fileName: `${senderName}_${Date.now()}_${originalFileName}`,
+            fileName: `room${roomNumber}_${Date.now()}_${originalFileName}`,
             mimeType: mimeType,
             fileData: base64Data
           };
@@ -670,16 +694,15 @@
       const summaryGrid = document.getElementById("weekSummaryGrid");
       const tbody = document.getElementById('tableBody');
 
-      // ສະຫຼຸບແຍກຕາມອາທິດ
       const groups = {};
       allAdminRows.forEach(item => {
         const wk = item.weekKey || "ບໍ່ລະບຸອາທິດ";
         if (!groups[wk]) {
-          groups[wk] = { week: wk, total: 0, checked: 0, senders: new Set(), scoreSum: 0, scoreCount: 0 };
+          groups[wk] = { week: wk, total: 0, checked: 0, rooms: new Set(), scoreSum: 0, scoreCount: 0 };
         }
         groups[wk].total++;
         if (item.status === "ກວດແລ້ວ") groups[wk].checked++;
-        if (item.senderName) groups[wk].senders.add(String(item.senderName).trim());
+        if (item.senderName) groups[wk].rooms.add(String(item.senderName).trim());
         const numScore = parseFloat(item.score);
         if (!isNaN(numScore)) {
           groups[wk].scoreSum += numScore;
@@ -701,14 +724,13 @@
         box.innerHTML = `
           <div class="week-title">🗓 ອາທິດ ${g.week}</div>
           <div class="week-meta">
-            ສົ່ງແລ້ວ: <strong>${g.total}</strong> ຄັ້ງ (${g.senders.size} ຫ້ອງ/ຜູ້ສົ່ງ)<br>
+            ສົ່ງແລ້ວ: <strong>${g.total}</strong> ຄັ້ງ (${g.rooms.size} ຫ້ອງ)<br>
             ກວດແລ້ວ: <strong>${g.checked}</strong> / ${g.total} | ຄະແນນສະເລ່ຍ: <strong>${avg}</strong>
           </div>
         `;
         summaryGrid.appendChild(box);
       });
 
-      // ສະແດງຕາຕະລາງຕາມອາທິດທີ່ເລືອກ
       const filteredRows = selectedWeek === "ALL"
         ? allAdminRows
         : allAdminRows.filter(r => r.weekKey === selectedWeek);
