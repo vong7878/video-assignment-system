@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ລະບົບສົ່ງວິດີໂອ ແລະ ກວດງານ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Noto Sans Lao', sans-serif; }
+    body { margin: 0; background: #f0f4f8; color: #1e293b; }
+
+    /* Navbar */
+    .navbar {
+      background: #0f172a; color: white; padding: 15px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .navbar h2 { margin: 0; font-size: 1.2rem; }
+    .nav-btns button {
+      background: #334155; color: white; border: none; padding: 8px 15px;
+      border-radius: 6px; cursor: pointer; margin-left: 8px; font-weight: 600;
+    }
+    .nav-btns button.active { background: #2563eb; }
+
+    /* Container */
+    .container { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    .card {
+      background: white; padding: 25px; border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;
+    }
+    h3 { margin-top: 0; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, input[type="file"] {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 1rem;
+    }
+    .btn-primary {
+      background: #2563eb; color: white; border: none; padding: 12px 20px;
+      border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Admin Table */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.95rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+    .badge-wait { background: #fef08a; color: #854d0e; }
+    .badge-done { background: #bbf7d0; color: #166534; }
+    .video-link {
+      display: inline-block; background: #0284c7; color: white;
+      padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.85rem;
+    }
+    .btn-save {
+      background: #16a34a; color: white; border: none; padding: 6px 12px;
+      border-radius: 5px; cursor: pointer; font-weight: 600;
+    }
+
+    .hidden { display: none; }
+    .alert { padding: 12px; border-radius: 8px; margin-top: 15px; font-weight: 600; text-align: center; }
+    .alert-success { background: #dcfce7; color: #166534; }
+    .alert-error { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <h2>📹 ລະບົບສົ່ງວິດີໂອງານ</h2>
+    <div class="nav-btns">
+      <button id="btnNavUser" class="active" onclick="switchTab('user')">ໜ້າສົ່ງງານ (User)</button>
+      <button id="btnNavAdmin" onclick="switchTab('admin')">ໜ້າແອັດມິນ (Admin)</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ==================== ໜ້າ USER ==================== -->
+    <div id="userSection" class="card">
+      <h3>📤 ຟອມສົ່ງວິດີໂອງານ</h3>
+      <form id="uploadForm">
+        <div class="form-group">
+          <label>ຊື່ຜູ້ສົ່ງ / ຫ້ອງ / ລະຫັດ:</label>
+          <input type="text" id="senderName" placeholder="ຕົວຢ່າງ: ທ້າວ ສົມຊາຍ - ຫ້ອງ 105" required>
+        </div>
+
+        <div class="form-group">
+          <label>ຫົວຂໍ້ງານ / ລາຍລະອຽດ:</label>
+          <input type="text" id="taskTitle" placeholder="ຕົວຢ່າງ: ວິດີໂອອະນາໄມປະຈຳອາທິດ" required>
+        </div>
+
+        <div class="form-group">
+          <label>ເລືອກໄຟລ໌ວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 25MB):</label>
+          <input type="file" id="videoFile" accept="video/*" required>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-primary">ສົ່ງວິດີໂອ</button>
+      </form>
+      <div id="userStatus"></div>
+    </div>
+
+    <!-- ==================== ໜ້າ ADMIN LOGIN ==================== -->
+    <div id="adminLoginSection" class="card hidden">
+      <h3>🔐 ເຂົ້າສູ່ລະບົບແອັດມິນ</h3>
+      <div class="form-group">
+        <label>ລະຫັດຜ່ານແອັດມິນ:</label>
+        <input type="password" id="adminPasswordInput" placeholder="ປ້ອນລະຫັດຜ່ານ...">
+      </div>
+      <button onclick="loginAdmin()" class="btn-primary">ເຂົ້າສູ່ລະບົບ</button>
+      <div id="loginStatus"></div>
+    </div>
+
+    <!-- ==================== ໜ້າ ADMIN DASHBOARD ==================== -->
+    <div id="adminDashboardSection" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="border:none; margin:0;">📋 ລາຍການສົ່ງວິດີໂອທັງໝົດ</h3>
+        <div>
+          <button onclick="loadAdminData()" style="padding: 6px 12px; cursor:pointer;">🔄 ໂຫຼດໃໝ່</button>
+          <button onclick="logoutAdmin()" style="padding: 6px 12px; background:#ef4444; color:white; border:none; border-radius:5px; cursor:pointer;">ອອກຈາກລະບົບ</button>
+        </div>
+      </div>
+
+      <div id="adminLoading" style="text-align:center; padding:20px;">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
+
+      <div class="table-responsive">
+        <table id="dataTable" class="hidden">
+          <thead>
+            <tr>
+              <th>ວັນທີ/ເວລາ</th>
+              <th>ຜູ້ສົ່ງ</th>
+              <th>ຫົວຂໍ້ງານ</th>
+              <th>ວິດີໂອ</th>
+              <th>ສະຖານະ</th>
+              <th>ຄະແນນ</th>
+              <th>ໝາຍເຫດ</th>
+              <th>ຈັດການ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGOx_FCmoQsndRALMMwl2GOGudFcsDb7Fo8FT0pEHWoMY2_PeALONPRuSEDGbEk4zlvw/exec";
+    let currentAdminPass = "";
+
+    function switchTab(tab) {
+      document.getElementById('btnNavUser').classList.remove('active');
+      document.getElementById('btnNavAdmin').classList.remove('active');
+      document.getElementById('userSection').classList.add('hidden');
+      document.getElementById('adminLoginSection').classList.add('hidden');
+      document.getElementById('adminDashboardSection').classList.add('hidden');
+
+      if (tab === 'user') {
+        document.getElementById('btnNavUser').classList.add('active');
+        document.getElementById('userSection').classList.remove('hidden');
+      } else {
+        document.getElementById('btnNavAdmin').classList.add('active');
+        if (currentAdminPass === "99922246") {
+          document.getElementById('adminDashboardSection').classList.remove('hidden');
+          loadAdminData();
+        } else {
+          document.getElementById('adminLoginSection').classList.remove('hidden');
+        }
+      }
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('videoFile');
+      const file = fileInput.files[0];
+      const senderName = document.getElementById('senderName').value.trim();
+      const taskTitle = document.getElementById('taskTitle').value.trim();
+      const submitBtn = document.getElementById('submitBtn');
+      const statusDiv = document.getElementById('userStatus');
+
+      if (!file) return;
+
+      if (file.size > 28 * 1024 * 1024) {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ໄຟລ໌ໃຫຍ່ເກີນໄປ! ກະລຸນາເລືອກວິດີໂອທີ່ມີຂະໜາດນ້ອຍກວ່າ 28MB.</div>`;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "⏳ ກຳລັງອັບໂຫຼດວິດີໂອ ກະລຸນາລໍຖ້າ...";
+      statusDiv.innerHTML = "";
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const base64Data = event.target.result.split(',')[1];
+        const payload = {
+          action: "upload",
+          senderName: senderName,
+          taskTitle: taskTitle,
+          fileName: `${senderName}_${Date.now()}_${file.name}`,
+          mimeType: file.type,
+          fileData: base64Data
+        };
+
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            statusDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+            document.getElementById('uploadForm').reset();
+          } else {
+            statusDiv.innerHTML = `<div class="alert alert-error">❌ ເກີດຂໍ້ຜິດພາດ: ${data.message}</div>`;
+          }
+        })
+        .catch(() => {
+          statusDiv.innerHTML = `<div class="alert alert-error">❌ ບໍ່ສາມາດເຊື່ອມຕໍ່ Server ໄດ້</div>`;
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "ສົ່ງວິດີໂອ";
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function loginAdmin() {
+      const pass = document.getElementById('adminPasswordInput').value;
+      const loginStatus = document.getElementById('loginStatus');
+
+      if (pass === "99922246") {
+        currentAdminPass = pass;
+        loginStatus.innerHTML = "";
+        document.getElementById('adminPasswordInput').value = "";
+        document.getElementById('adminLoginSection').classList.add('hidden');
+        document.getElementById('adminDashboardSection').classList.remove('hidden');
+        loadAdminData();
+      } else {
+        loginStatus.innerHTML = `<div class="alert alert-error">❌ ລະຫັດຜ່ານແອັດມິນບໍ່ຖືກຕ້ອງ!</div>`;
+      }
+    }
+
+    function logoutAdmin() {
+      currentAdminPass = "";
+      switchTab('user');
+    }
+
+    function loadAdminData() {
+      const loading = document.getElementById('adminLoading');
+      const table = document.getElementById('dataTable');
+      const tbody = document.getElementById('tableBody');
+
+      loading.classList.remove('hidden');
+      table.classList.add('hidden');
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getData", password: currentAdminPass })
+      })
+      .then(res => res.json())
+      .then(res => {
+        loading.classList.add('hidden');
+        if (res.status === "success") {
+          tbody.innerHTML = "";
+          res.data.forEach(item => {
+            const badgeClass = item.status === "ກວດແລ້ວ" ? "badge-done" : "badge-wait";
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${item.timestamp}</td>
+              <td><strong>${item.senderName}</strong></td>
+              <td>${item.taskTitle}</td>
+              <td><a href="${item.videoUrl}" target="_blank" class="video-link">▶ ເບິ່ງວິດີໂອ</a></td>
+              <td><span class="badge ${badgeClass}">${item.status}</span></td>
+              <td><input type="number" id="score_${item.rowIndex}" value="${item.score}" style="width:70px;" placeholder="0-10"></td>
+              <td><input type="text" id="remark_${item.rowIndex}" value="${item.remark}" style="width:130px;" placeholder="ຄຳເຫັນ..."></td>
+              <td><button class="btn-save" onclick="saveGrade(${item.rowIndex}, this)">ບັນທຶກ</button></td>
+            `;
+            tbody.appendChild(tr);
+          });
+          table.classList.remove('hidden');
+        } else {
+          alert(res.message);
+        }
+      })
+      .catch(() => {
+        loading.innerText = "❌ ໂຫຼດຂໍ້ມູນລົ້ມເຫຼວ";
+      });
+    }
+
+    function saveGrade(rowIndex, btn) {
+      const score = document.getElementById(`score_${rowIndex}`).value;
+      const remark = document.getElementById(`remark_${rowIndex}`).value;
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateGrade",
+          password: currentAdminPass,
+          rowIndex: rowIndex,
+          score: score,
+          remark: remark
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === "success") {
+          alert("✅ ບັນທຶກຄະແນນສຳເລັດ!");
+          loadAdminData();
+        } else {
+          alert("❌ " + res.message);
+        }
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerText = "ບັນທຶກ";
+      });
+    }
+  </script>
+</body>
+</html>
