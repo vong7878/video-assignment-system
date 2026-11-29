@@ -125,7 +125,7 @@
         <h3>⛔ ບໍ່ອະນຸຍາດໃຫ້ສົ່ງງານໃນອຸປະກອນ ຫຼື ບາວເຊີນີ້</h3>
         <p id="blockedReason" style="font-weight: 600;"></p>
         <p style="font-size: 0.92rem; margin-bottom: 0;">
-          ກະລຸນາເປີດລິ້ງນີ້ຜ່ານ <strong>ມືຖື ຫຼື ແທັບເລັດ</strong> ໂດຍໃຊ້ <strong>Chrome, Safari, Edge, Firefox ຫຼື Samsung Internet</strong> (ຫ້າມເປີດຜ່ານບາວເຊີໃນແອັບ Facebook, Line, TikTok, Instagram).
+          ກະລຸນາເປີດລິ້ງນີ້ຜ່ານ <strong>ມືຖື ຫຼື ແທັບເລັດ</strong> ໂດຍໃຊ້ <strong>Chrome, Safari, Edge, Firefox ຫຼື Samsung Internet</strong> (ຫ້າມເປີດຜ່ານບາວເຊີໃນແອັບ Facebook, Line, TikTok, Instagram, Zalo).
         </p>
       </div>
 
@@ -154,7 +154,7 @@
           </div>
 
           <div class="form-group">
-            <label>ຖ່າຍສົດວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 25MB):</label>
+            <label>ຖ່າຍສົດວິດີໂອ (ແນະນຳຂະໜາດບໍ່ເກີນ 15MB ຫຼື ປະມານ 10-20 ວິນາທີ):</label>
 
             <!-- ໂໝດ 1: MediaRecorder ຖ່າຍສົດໂດຍກົງໃນໜ້າເວັບ -->
             <div id="liveRecorderBox" class="camera-box">
@@ -252,11 +252,11 @@
       }
 
       // ກວດບາວເຊີທີສາມ / WebView ຈາກແອັບພາຍນອກທີ່ບໍ່ແມ່ນບາວເຊີມາດຕະຖານ
-      const isThirdPartyInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat|Pinterest|Twitter/i.test(ua);
+      const isThirdPartyInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat|Pinterest|Twitter|Zalo/i.test(ua);
       if (isThirdPartyInApp) {
         return {
           allowed: false,
-          reason: "ກວດພົບວ່າເຈົ້າເປີດຜ່ານບາວເຊີໃນແອັບພາຍນອກ (ເຊັ່ນ Facebook, Line, TikTok, Instagram). ກະລຸນາເປີດໃນ Chrome ຫຼື Safari ໂດຍກົງ."
+          reason: "ກວດພົບວ່າເຈົ້າເປີດຜ່ານບາວເຊີໃນແອັບພາຍນອກ (ເຊັ່ນ Facebook, Line, TikTok, Instagram, Zalo). ກະລຸນາເປີດໃນ Chrome ຫຼື Safari ໂດຍກົງ."
         };
       }
 
@@ -287,7 +287,6 @@
         });
         preview.srcObject = cameraStream;
       } catch (err) {
-        // ຖ້າເປີດກ້ອງສົດໂດຍກົງບໍ່ໄດ້ ໃຫ້ໃຊ້ input capture="environment" ແທນການເລືອກໄຟລ໌
         enableFallbackMode();
       }
     }
@@ -318,7 +317,9 @@
         }
       }
 
-      mediaRecorder = selectedMime ? new MediaRecorder(cameraStream, { mimeType: selectedMime }) : new MediaRecorder(cameraStream);
+      const options = { videoBitsPerSecond: 800000 };
+      if (selectedMime) options.mimeType = selectedMime;
+      mediaRecorder = new MediaRecorder(cameraStream, options);
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) {
@@ -363,9 +364,12 @@
     function retakeVideo() {
       recordedBlob = null;
       recordedChunks = [];
+      clearInterval(recInterval);
+      document.getElementById("recIndicator").classList.add("hidden");
       document.getElementById("recordedPreview").classList.add("hidden");
       document.getElementById("cameraPreview").classList.remove("hidden");
       document.getElementById("btnRetake").classList.add("hidden");
+      document.getElementById("btnStopRec").classList.add("hidden");
       document.getElementById("btnStartRec").classList.remove("hidden");
     }
 
@@ -373,6 +377,23 @@
       const mins = String(Math.floor(recSeconds / 60)).padStart(2, "0");
       const secs = String(recSeconds % 60).padStart(2, "0");
       document.getElementById("recTimer").innerText = `${mins}:${secs}`;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const bytes = new Uint8Array(reader.result);
+          let binary = "";
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          resolve(btoa(binary));
+        };
+        reader.onerror = () => reject(new Error("ອ່ານໄຟລ໌ວິດີໂອບໍ່ສຳເລັດ"));
+        reader.readAsArrayBuffer(blob);
+      });
     }
 
     // ສະຫຼັບໜ້າ User / Admin
@@ -453,8 +474,8 @@
         originalFileName = file.name || `live_${Date.now()}.mp4`;
       }
 
-      if (videoToUpload.size > 28 * 1024 * 1024) {
-        statusDiv.innerHTML = `<div class="alert alert-error">❌ ໄຟລ໌ວິດີໂອໃຫຍ່ເກີນໄປ (ເກີນ 28MB)! ກະລຸນາຖ່າຍໃຫ້ສັ້ນລົງ.</div>`;
+      if (videoToUpload.size > 15 * 1024 * 1024) {
+        statusDiv.innerHTML = `<div class="alert alert-error">❌ ວິດີໂອໃຫຍ່ເກີນ 15MB! ກະລຸນາຖ່າຍໃຫ້ສັ້ນລົງ (ປະມານ 10-20 ວິນາທີ).</div>`;
         return;
       }
 
@@ -462,21 +483,21 @@
       submitBtn.innerText = "⏳ ກຳລັງອັບໂຫຼດວິດີໂອຖ່າຍສົດ ກະລຸນາລໍຖ້າ...";
       statusDiv.innerHTML = "";
 
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const base64Data = event.target.result.split(',')[1];
-        const payload = {
-          action: "upload",
-          senderName: senderName,
-          taskTitle: taskTitle,
-          fileName: `${senderName}_${Date.now()}_${originalFileName}`,
-          mimeType: mimeType,
-          fileData: base64Data
-        };
+      blobToBase64(videoToUpload)
+        .then((base64Data) => {
+          const payload = {
+            action: "upload",
+            senderName: senderName,
+            taskTitle: taskTitle,
+            fileName: `${senderName}_${Date.now()}_${originalFileName}`,
+            mimeType: mimeType,
+            fileData: base64Data
+          };
 
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
+          return fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
         })
         .then(res => res.json())
         .then(data => {
@@ -488,15 +509,13 @@
             statusDiv.innerHTML = `<div class="alert alert-error">❌ ເກີດຂໍ້ຜິດພາດ: ${data.message}</div>`;
           }
         })
-        .catch(() => {
-          statusDiv.innerHTML = `<div class="alert alert-error">❌ ບໍ່ສາມາດເຊື່ອມຕໍ່ Server ໄດ້</div>`;
+        .catch((err) => {
+          statusDiv.innerHTML = `<div class="alert alert-error">❌ ${err.message || "ບໍ່ສາມາດເຊື່ອມຕໍ່ Server ໄດ້"}</div>`;
         })
         .finally(() => {
           submitBtn.disabled = false;
           submitBtn.innerText = "ສົ່ງວິດີໂອຖ່າຍສົດ";
         });
-      };
-      reader.readAsDataURL(videoToUpload);
     });
 
     // ເຂົ້າສູ່ລະບົບ Admin
